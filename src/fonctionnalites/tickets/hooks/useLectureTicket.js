@@ -1,6 +1,6 @@
 // useLectureTicket.js - gère la lecture OCR d'une photo puis l'analyse du
 // texte obtenu en ticket structuré.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { analyserTexteTicket } from '../../../domaine/analyse-ticket.js';
 import { lireTexteTicket } from '../ocr/lecteur-ocr.js';
@@ -9,18 +9,33 @@ export function useLectureTicket() {
   const [enCours, setEnCours] = useState(false);
   const [progression, setProgression] = useState(0);
   const [erreur, setErreur] = useState('');
+  // Permet d'interrompre la lecture en cours. Objet extérieur à React : il
+  // n'est pas affiché, donc pas besoin d'un état.
+  const controleurRef = useRef(null);
+
+  // Si l'utilisateur quitte la page pendant une lecture, on l'interrompt : le
+  // worker occupe beaucoup de mémoire, surtout sur téléphone.
+  useEffect(() => {
+    return () => controleurRef.current?.abort();
+  }, []);
 
   async function lirePhoto(fichier) {
+    const controleur = new AbortController();
+    controleurRef.current = controleur;
     setEnCours(true);
     setProgression(0);
     setErreur('');
     try {
-      const texte = await lireTexteTicket(fichier, setProgression);
+      const texte = await lireTexteTicket(fichier, setProgression, controleur.signal);
       return analyserTexteTicket(texte);
     } catch {
-      setErreur('La lecture de la photo a échoué. Tu peux saisir le ticket à la main.');
+      // Une lecture interrompue volontairement n'est pas une erreur à afficher.
+      if (!controleur.signal.aborted) {
+        setErreur('La lecture de la photo a échoué. Tu peux saisir le ticket à la main.');
+      }
       return null;
     } finally {
+      controleurRef.current = null;
       setEnCours(false);
     }
   }
