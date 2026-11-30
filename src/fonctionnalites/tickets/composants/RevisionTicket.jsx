@@ -18,9 +18,21 @@ function trouverIdCategorie(categories, cle) {
   return trouvee ? trouvee.id : (categories[0]?.id ?? 1);
 }
 
+// Clé d'un article tant qu'il n'est pas enregistré (il n'a pas encore d'id) :
+// React s'en sert pour suivre chaque ligne. Un simple compteur suffit, elle doit
+// seulement être unique dans la page. crypto.randomUUID() ne convenait pas : il
+// n'existe qu'en HTTPS, donc le formulaire plantait sur un téléphone qui ouvre
+// le site de développement par http://<adresse-ip>:5173.
+let dernierNumeroArticle = 0;
+
+function creerCleLocale() {
+  dernierNumeroArticle += 1;
+  return `article-${dernierNumeroArticle}`;
+}
+
 function creerArticleVide(idCategorieDefaut) {
   return {
-    cleLocale: crypto.randomUUID(),
+    cleLocale: creerCleLocale(),
     libelleBrut: null,
     nom: '',
     quantite: '1',
@@ -35,7 +47,7 @@ function preparerArticlesInitiaux(ticketInitial, categories, idCategorieDefaut) 
     return [creerArticleVide(idCategorieDefaut)];
   }
   return ticketInitial.articles.map((article) => ({
-    cleLocale: crypto.randomUUID(),
+    cleLocale: creerCleLocale(),
     libelleBrut: article.libelleBrut ?? null,
     nom: article.nom,
     quantite: '1',
