@@ -6,7 +6,7 @@ import Bouton from '../../../composants/Bouton.jsx';
 import Champ from '../../../composants/Champ.jsx';
 import MessageErreur from '../../../composants/MessageErreur.jsx';
 import { centsVersTexte, texteVersCents } from '../../../domaine/montants.js';
-import { validerProfil } from '../../../domaine/validation.js';
+import { LONGUEUR_MAX_PRENOM, validerProfil } from '../../../domaine/validation.js';
 
 function FormulaireProfil({ profil, onEnregistrer }) {
   const [prenom, setPrenom] = useState(profil.prenom);
@@ -45,7 +45,7 @@ function FormulaireProfil({ profil, onEnregistrer }) {
       <Champ
         libelle="Prénom"
         required
-        maxLength={50}
+        maxLength={LONGUEUR_MAX_PRENOM}
         value={prenom}
         onChange={(evenement) => setPrenom(evenement.target.value)}
       />

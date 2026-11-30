@@ -1,30 +1,20 @@
 // PageProfil.jsx - page du profil et des réglages de l'utilisateur.
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-
 import Bouton from '../composants/Bouton.jsx';
 import Chargement from '../composants/Chargement.jsx';
 import MessageErreur from '../composants/MessageErreur.jsx';
-import { CHEMINS } from '../constantes/chemins.js';
-import { deconnecter } from '../fonctionnalites/authentification/authentification.requetes.js';
+import { useDeconnexion } from '../fonctionnalites/authentification/hooks/useDeconnexion.js';
 import { useSession } from '../fonctionnalites/authentification/hooks/useSession.js';
 import FormulaireProfil from '../fonctionnalites/profil/composants/FormulaireProfil.jsx';
 import { useProfil } from '../fonctionnalites/profil/hooks/useProfil.js';
 
 function PageProfil() {
-  const naviguer = useNavigate();
   const { utilisateur } = useSession();
   const { profil, chargement, erreur, enregistrer } = useProfil();
-  const [erreurDeconnexion, setErreurDeconnexion] = useState('');
-
-  async function gererDeconnexion() {
-    try {
-      await deconnecter();
-      naviguer(CHEMINS.CONNEXION);
-    } catch (err) {
-      setErreurDeconnexion(err.message);
-    }
-  }
+  const {
+    seDeconnecter,
+    enCours: deconnexionEnCours,
+    erreur: erreurDeconnexion,
+  } = useDeconnexion();
 
   return (
     <div className="page">
@@ -44,8 +34,8 @@ function PageProfil() {
         <h2>Session</h2>
         <MessageErreur message={erreurDeconnexion} />
         <div>
-          <Bouton variante="danger" onClick={gererDeconnexion}>
-            Se déconnecter
+          <Bouton variante="danger" disabled={deconnexionEnCours} onClick={seDeconnecter}>
+            {deconnexionEnCours ? 'Déconnexion…' : 'Se déconnecter'}
           </Bouton>
         </div>
       </section>
