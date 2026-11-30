@@ -5,10 +5,10 @@ function CarteRecette({ recette }) {
     <article className="carte">
       <h2>{recette.nom}</h2>
       <p>
-        <strong>Tu as :</strong> {recette.disponibles.join(', ')}
+        <strong>Vous avez :</strong> {recette.disponibles.join(', ')}
       </p>
       {recette.manquants.length === 0 ? (
-        <p className="message-succes">Tu as tous les ingrédients !</p>
+        <p className="message-succes">Vous avez tous les ingrédients !</p>
       ) : (
         <p className="texte-discret">
           <strong>Il manque :</strong> {recette.manquants.join(', ')}

@@ -8,8 +8,8 @@ function ListeSuggestions({ suggestions }) {
   if (suggestions.length === 0) {
     return (
       <p className="texte-discret">
-        Aucune recette ne correspond encore à ton inventaire. Ajoute des aliments dans{' '}
-        <Link to={CHEMINS.INVENTAIRE}>ton inventaire</Link> ou enregistre un ticket.
+        Aucune recette ne correspond encore à votre inventaire. Veuillez ajouter des aliments dans{' '}
+        <Link to={CHEMINS.INVENTAIRE}>votre inventaire</Link> ou enregistrer un ticket.
       </p>
     );
   }

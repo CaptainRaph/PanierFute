@@ -68,7 +68,7 @@ export const RECETTES = [
     nom: 'Tacos au bœuf',
     ingredients: [
       { nom: 'Tortillas', mots: ['tortilla'] },
-      { nom: 'Bœuf haché', mots: ['boeuf', 'hache'] },
+      { nom: 'Bœuf haché', mots: ['boeuf', 'hache', 'hachee'] },
       FROMAGE,
       TOMATE,
     ],

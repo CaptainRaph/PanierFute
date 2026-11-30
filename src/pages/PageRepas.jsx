@@ -12,7 +12,7 @@ function PageRepas() {
     <div className="page">
       <h1>Idées de repas</h1>
       <p className="texte-discret">
-        Recettes classées selon ce que tu as déjà dans ton inventaire.
+        Recettes classées selon ce que vous avez déjà dans votre inventaire.
       </p>
 
       {chargement && <Chargement />}

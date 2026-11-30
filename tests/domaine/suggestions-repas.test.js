@@ -17,3 +17,10 @@ test('suggererRepas classe en premier les recettes avec le moins de manquants', 
 test('suggererRepas ne renvoie rien si aucun ingrédient ne correspond', () => {
   assert.deepEqual(suggererRepas(RECETTES, [{ nom: 'Savon' }]), []);
 });
+
+test('suggererRepas ne confond pas laitue et lait', () => {
+  const suggestions = suggererRepas(RECETTES, [{ nom: 'Laitue romaine' }]);
+  const omelette = suggestions.find((recette) => recette.id === 'omelette');
+
+  assert.equal(omelette, undefined);
+});
