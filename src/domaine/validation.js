@@ -12,7 +12,7 @@ import { texteVersCents } from './montants.js';
 // une valeur refusée ici n'aurait de toute façon pas pu être enregistrée, mais
 // l'utilisateur aurait vu un message d'erreur générique.
 const LONGUEUR_MAX_NOM = 100;
-const LONGUEUR_MAX_PRENOM = 50;
+export const LONGUEUR_MAX_PRENOM = 50;
 // Colonne numeric(8, 3) : 5 chiffres avant la virgule, 3 après.
 const QUANTITE_MAX = 99999.999;
 
