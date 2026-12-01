@@ -1,7 +1,7 @@
-// useTickets.js - charge l'historique des tickets et permet d'en supprimer.
+// useTickets.js - charge l'historique des tickets.
 import { useEffect, useState } from 'react';
 
-import { listerTickets, supprimerTicket } from '../tickets.requetes.js';
+import { listerTickets } from '../tickets.requetes.js';
 
 export function useTickets() {
   const [tickets, setTickets] = useState([]);
@@ -34,10 +34,5 @@ export function useTickets() {
     };
   }, []);
 
-  async function supprimer(idTicket) {
-    await supprimerTicket(idTicket);
-    setTickets((liste) => liste.filter((ticket) => ticket.id !== idTicket));
-  }
-
-  return { tickets, chargement, erreur, supprimer };
+  return { tickets, chargement, erreur };
 }

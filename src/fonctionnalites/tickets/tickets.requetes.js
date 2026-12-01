@@ -13,6 +13,8 @@ export async function listerTickets() {
   );
 }
 
+// Renvoie null si le ticket n'existe pas, ou s'il appartient à un autre
+// compte : le RLS le rend alors invisible.
 export async function lireTicket(idTicket) {
   return verifierReponseSupabase(
     await client
@@ -21,7 +23,7 @@ export async function lireTicket(idTicket) {
         'id, enseigne, date_achat, taxes_cents, total_cents, articles(id, libelle_brut, nom, quantite, prix_cents, categorie_id, categories(nom))',
       )
       .eq('id', idTicket)
-      .single(),
+      .maybeSingle(),
   );
 }
 
