@@ -3,11 +3,10 @@
 import { createBrowserRouter } from 'react-router';
 
 import { CHEMINS } from './constantes/chemins.js';
-import PageTableauDeBord from './pages/PageTableauDeBord.jsx';
 import PageConnexion from './pages/PageConnexion.jsx';
+import { PageNouveauTicket, PageTableauDeBord } from './pages/pages-a-la-demande.js';
 import PageInscription from './pages/PageInscription.jsx';
 import PageTickets from './pages/PageTickets.jsx';
-import PageNouveauTicket from './pages/PageNouveauTicket.jsx';
 import PageDetailTicket from './pages/PageDetailTicket.jsx';
 import PageInventaire from './pages/PageInventaire.jsx';
 import PageRepas from './pages/PageRepas.jsx';
