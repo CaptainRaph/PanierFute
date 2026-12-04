@@ -5,7 +5,7 @@ function ListeInventaire({ aliments, onModifierQuantite, onSupprimer }) {
   if (aliments.length === 0) {
     return (
       <p className="texte-discret">
-        Ton inventaire est vide. Enregistre un ticket ou ajoute un aliment ci-dessus.
+        Votre inventaire est vide. Veuillez enregistrer un ticket ou ajouter un aliment ci-dessus.
       </p>
     );
   }

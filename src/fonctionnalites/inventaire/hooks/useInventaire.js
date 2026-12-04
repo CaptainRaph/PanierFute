@@ -13,6 +13,7 @@ export function useInventaire() {
   const [aliments, setAliments] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  const [erreurAction, setErreurAction] = useState('');
 
   useEffect(() => {
     let actif = true;
@@ -40,20 +41,35 @@ export function useInventaire() {
     };
   }, []);
 
+  // Laisse remonter l'erreur pour que FormulaireAliment l'affiche dans le
+  // formulaire sans vider les champs saisis.
   async function ajouter(nouvelAliment) {
+    setErreurAction('');
     const cree = await ajouterAliment(nouvelAliment);
     setAliments((liste) => [...liste, cree].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')));
   }
 
   async function modifierQuantite(idAliment, quantite) {
-    const misAJour = await modifierQuantiteAliment(idAliment, quantite);
-    setAliments((liste) => liste.map((aliment) => (aliment.id === idAliment ? misAJour : aliment)));
+    setErreurAction('');
+    try {
+      const misAJour = await modifierQuantiteAliment(idAliment, quantite);
+      setAliments((liste) =>
+        liste.map((aliment) => (aliment.id === idAliment ? misAJour : aliment)),
+      );
+    } catch (err) {
+      setErreurAction(err.message);
+    }
   }
 
   async function supprimer(idAliment) {
-    await supprimerAliment(idAliment);
-    setAliments((liste) => liste.filter((aliment) => aliment.id !== idAliment));
+    setErreurAction('');
+    try {
+      await supprimerAliment(idAliment);
+      setAliments((liste) => liste.filter((aliment) => aliment.id !== idAliment));
+    } catch (err) {
+      setErreurAction(err.message);
+    }
   }
 
-  return { aliments, chargement, erreur, ajouter, modifierQuantite, supprimer };
+  return { aliments, chargement, erreur, erreurAction, ajouter, modifierQuantite, supprimer };
 }
