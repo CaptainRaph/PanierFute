@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Bouton from '../../../composants/Bouton.jsx';
 import Champ from '../../../composants/Champ.jsx';
 import MessageErreur from '../../../composants/MessageErreur.jsx';
-import { lireQuantite, validerAliment } from '../../../domaine/validation.js';
+import { LONGUEUR_MAX_NOM, lireQuantite, validerAliment } from '../../../domaine/validation.js';
 
 function FormulaireAliment({ onAjouter }) {
   const [nom, setNom] = useState('');
@@ -39,7 +39,7 @@ function FormulaireAliment({ onAjouter }) {
       <Champ
         libelle="Nom"
         placeholder="Ex. : Œufs, Lait, Pâtes"
-        maxLength={100}
+        maxLength={LONGUEUR_MAX_NOM}
         value={nom}
         onChange={(evenement) => setNom(evenement.target.value)}
       />
