@@ -5,10 +5,11 @@
 const TRADUCTIONS = {
   'Invalid login credentials': 'Courriel ou mot de passe incorrect.',
   'User already registered': 'Un compte existe déjà avec ce courriel.',
-  'Email not confirmed': "Ton courriel n'est pas encore confirmé : vérifie ta boîte de réception.",
+  'Email not confirmed':
+    "Votre courriel n'est pas encore confirmé : veuillez vérifier votre boîte de réception.",
 };
 
-// S'utilise ainsi : const tickets = verifierReponse(await client.from(...)...);
+// S'utilise ainsi : const tickets = verifierReponseSupabase(await client.from(...)...);
 export function verifierReponseSupabase({ data, error }) {
   if (error) {
     // Le message d'origine de Supabase n'est affiché qu'en développement, pour
@@ -16,7 +17,9 @@ export function verifierReponseSupabase({ data, error }) {
     if (import.meta.env.DEV) {
       console.error(error);
     }
-    throw new Error(TRADUCTIONS[error.message] ?? 'Une erreur est survenue. Réessaie plus tard.');
+    throw new Error(
+      TRADUCTIONS[error.message] ?? 'Une erreur est survenue. Veuillez réessayer plus tard.',
+    );
   }
   return data;
 }

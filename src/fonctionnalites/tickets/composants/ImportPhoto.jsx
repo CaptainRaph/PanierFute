@@ -17,7 +17,7 @@ function ImportPhoto({ onFichier, disabled }) {
     <div className="carte">
       <h2>Lire depuis une photo</h2>
       <p className="texte-discret">
-        La photo est lue directement dans ton navigateur et n'est jamais envoyée sur un serveur.
+        La photo est lue directement dans votre navigateur et n'est jamais envoyée sur un serveur.
       </p>
       <div className="champ">
         <label htmlFor={id} className="champ__libelle">

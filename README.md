@@ -23,18 +23,24 @@ prévue le 10 décembre)
 
 ## État d'avancement
 
-Le projet est en phase de mise en place : les outils sont installés et
-l'arborescence est posée, les fonctionnalités restent à développer.
+Toutes les fonctionnalités prévues sont en place ; le code est en cours de
+relecture et de correction avant la version bêta.
 
-| Fonctionnalité                                      | État    |
-| --------------------------------------------------- | ------- |
-| Inscription, connexion et profil                    | À faire |
-| Saisie manuelle d'un ticket                         | À faire |
-| Lecture d'un ticket par photo (OCR) avec correction | À faire |
-| Classement des articles par catégorie               | À faire |
-| Bilans et graphiques (semaine, mois, catégorie)     | À faire |
-| Inventaire de la cuisine                            | À faire |
-| Idées de repas                                      | À faire |
+| Fonctionnalité                                      | État                          |
+| --------------------------------------------------- | ----------------------------- |
+| Inscription, connexion et profil                    | Fait                          |
+| Saisie manuelle d'un ticket                         | Fait                          |
+| Lecture d'un ticket par photo (OCR) avec correction | Fait (voir limite ci-dessous) |
+| Classement des articles par catégorie               | Fait                          |
+| Bilans et graphiques (semaine, mois, catégorie)     | Fait                          |
+| Inventaire de la cuisine                            | Fait                          |
+| Idées de repas                                      | Fait                          |
+| Modification d'un ticket enregistré                 | En cours                      |
+
+**Limite connue :** les tickets abrègent les noms des articles à leur façon
+(« LT 2% 4L ») et chaque enseigne a ses propres abréviations. La lecture
+retrouve bien les prix, mais un nom non reconnu garde son texte brut et la
+catégorie « Autre » : l'utilisateur le corrige avant l'enregistrement.
 
 ## Technologies
 
@@ -107,7 +113,10 @@ Prérequis : [Node.js](https://nodejs.org) 22 ou plus récent, et un projet
    ```
 
 2. Créer la base de données : dans l'éditeur SQL de Supabase, exécuter dans
-   l'ordre les scripts du dossier `base-de-donnees/`.
+   l'ordre les scripts du dossier `base-de-donnees/`. Puis désactiver la
+   confirmation par courriel (_Authentication > Sign In / Providers > Email >
+   Confirm email_) : sans cela, un nouveau compte doit cliquer sur un lien reçu
+   par courriel avant de pouvoir se connecter.
 
 3. Renseigner les variables d'environnement : copier `.env.exemple` en `.env`,
    puis y placer l'URL et la clé publique `anon` du projet Supabase
