@@ -1,32 +1,20 @@
 // FormulaireConnexion.jsx - formulaire de connexion (courriel et
 // mot de passe).
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 
 import Bouton from '../../../composants/Bouton.jsx';
 import Champ from '../../../composants/Champ.jsx';
 import MessageErreur from '../../../composants/MessageErreur.jsx';
-import { CHEMINS } from '../../../constantes/chemins.js';
-import { connecter } from '../authentification.requetes.js';
+import { useConnexion } from '../hooks/useConnexion.js';
 
 function FormulaireConnexion() {
-  const naviguer = useNavigate();
   const [courriel, setCourriel] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
-  const [erreur, setErreur] = useState('');
-  const [enCours, setEnCours] = useState(false);
+  const { seConnecter, enCours, erreur } = useConnexion();
 
-  async function gererEnvoi(evenement) {
+  function gererEnvoi(evenement) {
     evenement.preventDefault();
-    setErreur('');
-    setEnCours(true);
-    try {
-      await connecter(courriel, motDePasse);
-      naviguer(CHEMINS.TABLEAU_DE_BORD);
-    } catch (erreurConnexion) {
-      setErreur(erreurConnexion.message);
-      setEnCours(false);
-    }
+    seConnecter(courriel, motDePasse);
   }
 
   return (

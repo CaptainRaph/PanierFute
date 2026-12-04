@@ -1,5 +1,5 @@
-// validation.js - règles de validation d'un ticket, d'un aliment et d'un
-// profil avant enregistrement. Fonctions pures.
+// validation.js - règles de validation d'un ticket, d'un aliment, d'un
+// profil et d'une inscription avant envoi. Fonctions pures.
 
 import { dateVersTexte, texteVersDate } from './dates.js';
 import { texteVersCents } from './montants.js';
@@ -15,8 +15,11 @@ const LONGUEUR_MAX_NOM = 100;
 export const LONGUEUR_MAX_PRENOM = 50;
 // Colonne numeric(8, 3) : 5 chiffres avant la virgule, 3 après.
 const QUANTITE_MAX = 99999.999;
+// Longueur minimale imposée par défaut par Supabase Auth.
+export const LONGUEUR_MIN_MOT_DE_PASSE = 6;
 
 const MESSAGE_QUANTITE = 'veuillez indiquer une quantité valide (ex. : 2 ou 0,5).';
+const MESSAGE_PRENOM = `Veuillez indiquer un prénom (${LONGUEUR_MAX_PRENOM} caractères au maximum).`;
 
 // Quantité tapée dans un champ (« 2 », « 0,5 ») -> nombre, ou NaN si ce n'est
 // pas une quantité. Au plus 3 décimales, comme en base : « 0,0001 » serait
@@ -28,6 +31,12 @@ export function lireQuantite(texte) {
     return NaN;
   }
   return Number(nettoye);
+}
+
+// Vrai si le prénom n'est pas vide et tient dans la colonne.
+function estPrenomValide(prenom) {
+  const nettoye = prenom.trim();
+  return nettoye !== '' && nettoye.length <= LONGUEUR_MAX_PRENOM;
 }
 
 // Vrai si la quantité est strictement positive et tient dans la colonne.
@@ -102,12 +111,26 @@ export function validerAliment(aliment) {
 
 export function validerProfil(profil) {
   const erreurs = [];
-  const prenom = profil.prenom.trim();
-  if (prenom === '' || prenom.length > LONGUEUR_MAX_PRENOM) {
-    erreurs.push(`Veuillez indiquer un prénom (${LONGUEUR_MAX_PRENOM} caractères au maximum).`);
+  if (!estPrenomValide(profil.prenom)) {
+    erreurs.push(MESSAGE_PRENOM);
   }
   if (texteVersCents(profil.budget) === null) {
     erreurs.push('Veuillez indiquer un budget valide (ex. : 300 ou 250,50).');
+  }
+  return erreurs;
+}
+
+// Le courriel n'est pas vérifié ici : le champ type="email" du navigateur et
+// Supabase s'en chargent.
+export function validerInscription({ prenom, motDePasse }) {
+  const erreurs = [];
+  if (!estPrenomValide(prenom)) {
+    erreurs.push(MESSAGE_PRENOM);
+  }
+  if (motDePasse.length < LONGUEUR_MIN_MOT_DE_PASSE) {
+    erreurs.push(
+      `Veuillez choisir un mot de passe d'au moins ${LONGUEUR_MIN_MOT_DE_PASSE} caractères.`,
+    );
   }
   return erreurs;
 }

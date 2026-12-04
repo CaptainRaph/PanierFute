@@ -2,7 +2,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { validerAliment, validerProfil, validerTicket } from '../../src/domaine/validation.js';
+import {
+  validerAliment,
+  validerInscription,
+  validerProfil,
+  validerTicket,
+} from '../../src/domaine/validation.js';
 
 test('validerTicket accepte un ticket complet', () => {
   const erreurs = validerTicket({
@@ -32,6 +37,12 @@ test('validerAliment vérifie le nom et la quantité', () => {
 test('validerProfil vérifie le prénom et le budget', () => {
   assert.deepEqual(validerProfil({ prenom: 'Maëlan', budget: '300' }), []);
   assert.equal(validerProfil({ prenom: '', budget: '-50' }).length, 2);
+});
+
+test('validerInscription vérifie le prénom et la longueur du mot de passe', () => {
+  assert.deepEqual(validerInscription({ prenom: 'Maëlan', motDePasse: 'secret' }), []);
+  assert.equal(validerInscription({ prenom: '  ', motDePasse: '12345' }).length, 2);
+  assert.equal(validerInscription({ prenom: 'A'.repeat(51), motDePasse: 'secret' }).length, 1);
 });
 
 // Valeurs acceptées par l'ancienne validation mais refusées par la base : l'utilisateur
