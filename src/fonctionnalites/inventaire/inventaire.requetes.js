@@ -4,7 +4,9 @@ import { client } from '../../services/supabase.js';
 import { verifierReponseSupabase } from '../../services/erreur-requete.js';
 
 export async function listerInventaire() {
-  return verifierReponseSupabase(await client.from('inventaire').select('id, nom, quantite').order('nom'));
+  return verifierReponseSupabase(
+    await client.from('inventaire').select('id, nom, quantite').order('nom'),
+  );
 }
 
 export async function ajouterAliment({ nom, quantite }) {
