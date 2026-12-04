@@ -31,7 +31,7 @@ export function useLectureTicket() {
     } catch {
       // Une lecture interrompue volontairement n'est pas une erreur à afficher.
       if (!controleur.signal.aborted) {
-        setErreur('La lecture de la photo a échoué. Tu peux saisir le ticket à la main.');
+        setErreur('La lecture de la photo a échoué. Vous pouvez saisir le ticket à la main.');
       }
       return null;
     } finally {
