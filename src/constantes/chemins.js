@@ -7,6 +7,7 @@ export const CHEMINS = {
   TICKETS: '/tickets',
   NOUVEAU_TICKET: '/tickets/nouveau',
   DETAIL_TICKET: '/tickets/:id',
+  MODIFICATION_TICKET: '/tickets/:id/modifier',
   INVENTAIRE: '/inventaire',
   REPAS: '/repas',
   PROFIL: '/profil',
@@ -15,4 +16,9 @@ export const CHEMINS = {
 // Renvoie le chemin de la page de détail d'un ticket donné.
 export function construireCheminDetailTicket(idTicket) {
   return `/tickets/${idTicket}`;
+}
+
+// Renvoie le chemin de la page de modification d'un ticket donné.
+export function construireCheminModificationTicket(idTicket) {
+  return `/tickets/${idTicket}/modifier`;
 }

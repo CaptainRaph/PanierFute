@@ -41,6 +41,24 @@ export async function enregistrerTicket({ enseigne, dateAchat, taxesCents, total
   );
 }
 
+// Appelle la fonction SQL modifier_ticket, qui remplace les informations du
+// ticket et toute sa liste d'articles. L'inventaire n'est pas modifié.
+export async function modifierTicket(
+  idTicket,
+  { enseigne, dateAchat, taxesCents, totalCents, articles },
+) {
+  verifierReponseSupabase(
+    await client.rpc('modifier_ticket', {
+      p_ticket_id: idTicket,
+      p_enseigne: enseigne,
+      p_date_achat: dateAchat,
+      p_taxes_cents: taxesCents,
+      p_total_cents: totalCents,
+      p_articles: articles,
+    }),
+  );
+}
+
 export async function supprimerTicket(idTicket) {
   verifierReponseSupabase(await client.from('tickets').delete().eq('id', idTicket));
 }

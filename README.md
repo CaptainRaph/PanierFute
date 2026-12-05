@@ -35,7 +35,7 @@ relecture et de correction avant la version bêta.
 | Bilans et graphiques (semaine, mois, catégorie)     | Fait                          |
 | Inventaire de la cuisine                            | Fait                          |
 | Idées de repas                                      | Fait                          |
-| Modification d'un ticket enregistré                 | En cours                      |
+| Modification d'un ticket enregistré                 | Fait                          |
 
 **Limite connue :** les tickets abrègent les noms des articles à leur façon
 (« LT 2% 4L ») et chaque enseigne a ses propres abréviations. La lecture
