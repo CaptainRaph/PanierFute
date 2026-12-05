@@ -24,7 +24,7 @@ function GraphiqueCategories({ parCategorie }) {
   return (
     <section className="carte">
       <h2>Par catégorie</h2>
-      <Doughnut data={donnees} />
+      <Doughnut data={donnees} role="img" aria-label="Répartition des dépenses par catégorie, détaillée dans le tableau ci-dessous" />
     </section>
   );
 }

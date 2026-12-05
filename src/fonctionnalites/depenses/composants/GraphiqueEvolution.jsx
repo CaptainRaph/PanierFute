@@ -3,6 +3,7 @@
 import { Bar } from 'react-chartjs-2';
 
 import { formaterJourCourt } from '../../../utilitaires/format-date.js';
+import { COULEURS_CATEGORIES } from '../configuration-graphiques.js';   // remplace l'import seul
 import '../configuration-graphiques.js';
 
 function GraphiqueEvolution({ parJour }) {
@@ -12,7 +13,7 @@ function GraphiqueEvolution({ parJour }) {
       {
         label: 'Dépenses ($)',
         data: parJour.map((ligne) => ligne.totalCents / 100),
-        backgroundColor: '#5c7314',
+        backgroundColor: COULEURS_CATEGORIES[0],
       },
     ],
   };
@@ -25,7 +26,7 @@ function GraphiqueEvolution({ parJour }) {
   return (
     <section className="carte">
       <h2>Dépenses par jour</h2>
-      <Bar data={donnees} options={options} />
+      <Bar data={donnees} options={options} role="img" aria-label="Dépenses de chaque jour de la période" />
     </section>
   );
 }

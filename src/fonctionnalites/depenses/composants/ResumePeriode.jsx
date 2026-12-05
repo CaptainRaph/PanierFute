@@ -33,7 +33,7 @@ function ResumePeriode({ debut, fin, totalCents, nombreTickets, budgetMensuelCen
             />
           </div>
           <p className="texte-discret">
-            Budget mensuel : {formaterMontant(budgetMensuelCents)} —{' '}
+            Budget mensuel : {formaterMontant(budgetMensuelCents)} -{' '}
             {restantCents >= 0
               ? `il reste ${formaterMontant(restantCents)}`
               : `dépassé de ${formaterMontant(-restantCents)}`}
