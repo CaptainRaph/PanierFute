@@ -6,9 +6,10 @@ import { nettoyerLibelle } from './classification.js';
 import { texteVersCents } from './montants.js';
 import { normaliserTexte } from './texte.js';
 
-// Une ligne d'article se termine par un prix, parfois suivi d'une lettre de
-// taxe : « LAIT 2% 4L     5,49 F ». On garde le texte avant le prix et le prix.
-const LIGNE_AVEC_PRIX = /^(.*[a-zA-Z].*?)\s+(\d+[.,]\d{2})\s*[A-Z*]{0,2}$/;
+// Une ligne d'article se termine par un prix, parfois suivi d'un « $ » et
+// d'un code de taxe (« 5,49 F », « 2,44 $D », « 218,15 $ »). On garde le
+// texte avant le prix et le prix.
+const LIGNE_AVEC_PRIX = /^(.*[a-zA-Z].*?)\s+(\d+[.,]\d{2})(?:\s*\$[A-Z0-9*]?|\s+[A-Z*]{1,2})?\s*$/;
 
 // Lignes qui ont un prix mais ne sont pas des articles.
 const MOTS_A_IGNORER = [
@@ -44,16 +45,16 @@ export function trouverDate(texte) {
   return '';
 }
 
-// Cherche une enseigne connue dans les premières lignes ; sinon, prend la
-// première ligne (souvent le nom du magasin).
+// Cherche une enseigne connue dans les premières lignes ; sinon, renvoie une
+// chaîne vide pour éviter de remplir le champ avec du bruit (code QR, adresse).
 export function trouverEnseigne(lignes) {
-  const debut = lignes.slice(0, 5).map(normaliserTexte);
+  const debut = lignes.slice(0, 10).map(normaliserTexte);
   for (const enseigne of ENSEIGNES) {
     if (debut.some((ligne) => ligne.includes(normaliserTexte(enseigne)))) {
       return enseigne;
     }
   }
-  return lignes.length > 0 ? nettoyerLibelle(lignes[0]) : '';
+  return '';
 }
 
 export function analyserTexteTicket(texte) {
@@ -88,7 +89,10 @@ export function analyserTexteTicket(texte) {
     } else if (MOTS_TAXES.some((mot) => mots.includes(mot))) {
       ticket.taxesCents += prixCents;
     } else {
-      ticket.articles.push({ libelleBrut: libelle, nom: nettoyerLibelle(libelle), prixCents });
+      // Retire les codes-barres (6 chiffres ou plus) souvent collés au nom.
+      const sansCodeBarres = libelle.replace(/\b\d{6,}\b/g, '').trim();
+      const nom = nettoyerLibelle(sansCodeBarres || libelle);
+      ticket.articles.push({ libelleBrut: libelle, nom, prixCents });
     }
   }
 

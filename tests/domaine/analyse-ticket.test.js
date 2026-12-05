@@ -34,3 +34,26 @@ test('analyserTexteTicket extrait enseigne, date, articles, taxes et total', () 
   assert.equal(ticket.articles[0].prixCents, 549);
   assert.equal(ticket.articles[1].prixCents, 399);
 });
+
+test('analyserTexteTicket reconnaît les prix avec $ et retire les codes-barres', () => {
+  const texte = `
+    A . » 5% ç 9
+    BA FARFALLE 076808011120   2,44 $D
+    KETCHUP 1L  057000002990   5,77 $D
+    SOUS-TOTAL                 8,21 $
+    TPS 5,0000 %               0,41 $
+    TVQ 9,9750 %               0,82 $
+    TOTAL                      9,44 $
+  `;
+
+  const ticket = analyserTexteTicket(texte);
+
+  assert.equal(ticket.enseigne, '');
+  assert.equal(ticket.taxesCents, 123);
+  assert.equal(ticket.totalCents, 944);
+  assert.equal(ticket.articles.length, 2);
+  assert.equal(ticket.articles[0].nom, 'Ba farfalle');
+  assert.equal(ticket.articles[0].prixCents, 244);
+  assert.equal(ticket.articles[1].nom, 'Ketchup 1l');
+  assert.equal(ticket.articles[1].prixCents, 577);
+});
