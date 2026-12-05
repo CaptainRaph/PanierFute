@@ -1,10 +1,12 @@
 // erreur-requete.js - transforme la réponse d'une requête Supabase : renvoie
 // les données, ou lance une erreur avec un message clair en français.
 
-// Messages de Supabase (en anglais) que l'on sait traduire.
+// Messages d'erreur de Supabase que l'on sait traduire ou reformuler.
 const TRADUCTIONS = {
   'Invalid login credentials': 'Courriel ou mot de passe incorrect.',
   'User already registered': 'Un compte existe déjà avec ce courriel.',
+  // Levé par la fonction SQL modifier_ticket.
+  'Ticket introuvable.': "Ce ticket n'existe pas ou a été supprimé.",
   'Email not confirmed':
     "Votre courriel n'est pas encore confirmé : veuillez vérifier votre boîte de réception.",
 };

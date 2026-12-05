@@ -1,8 +1,10 @@
-// DetailTicket.jsx - contenu d'un ticket enregistré (articles, taxes, total)
-// et bouton de suppression, avec une étape de confirmation.
+// DetailTicket.jsx - contenu d'un ticket enregistré (articles, taxes, total),
+// lien de modification et bouton de suppression avec une étape de confirmation.
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import Bouton from '../../../composants/Bouton.jsx';
+import { construireCheminModificationTicket } from '../../../constantes/chemins.js';
 import { formaterDate } from '../../../utilitaires/format-date.js';
 import { formaterMontant } from '../../../utilitaires/format-montant.js';
 
@@ -42,6 +44,12 @@ function DetailTicket({ ticket, onSupprimer, suppressionEnCours }) {
       </p>
 
       <div className="groupe-boutons">
+        <Link
+          to={construireCheminModificationTicket(ticket.id)}
+          className="bouton bouton--secondaire"
+        >
+          Modifier ce ticket
+        </Link>
         {!confirmation ? (
           <Bouton variante="danger" onClick={() => setConfirmation(true)}>
             Supprimer ce ticket

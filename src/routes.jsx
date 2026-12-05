@@ -8,6 +8,7 @@ import { PageNouveauTicket, PageTableauDeBord } from './pages/pages-a-la-demande
 import PageInscription from './pages/PageInscription.jsx';
 import PageTickets from './pages/PageTickets.jsx';
 import PageDetailTicket from './pages/PageDetailTicket.jsx';
+import PageModificationTicket from './pages/PageModificationTicket.jsx';
 import PageInventaire from './pages/PageInventaire.jsx';
 import PageRepas from './pages/PageRepas.jsx';
 import PageProfil from './pages/PageProfil.jsx';
@@ -30,6 +31,7 @@ const routes = [
       { path: CHEMINS.TICKETS, element: <PageTickets /> },
       { path: CHEMINS.NOUVEAU_TICKET, element: <PageNouveauTicket /> },
       { path: CHEMINS.DETAIL_TICKET, element: <PageDetailTicket /> },
+      { path: CHEMINS.MODIFICATION_TICKET, element: <PageModificationTicket /> },
       { path: CHEMINS.INVENTAIRE, element: <PageInventaire /> },
       { path: CHEMINS.REPAS, element: <PageRepas /> },
       { path: CHEMINS.PROFIL, element: <PageProfil /> },
