@@ -6,9 +6,11 @@ import test from 'node:test';
 import {
   calculerTotalCents,
   convertirFormulaireEnTicket,
+  convertirTicketEnregistre,
   creerArticleVide,
   modifierChampArticle,
   preparerArticles,
+  quantiteVersTexte,
   trouverIdCategorie,
 } from '../../src/domaine/formulaire-ticket.js';
 
@@ -82,5 +84,47 @@ test('convertirFormulaireEnTicket convertit les champs en données à enregistre
     articles: [
       { libelle_brut: null, nom: 'Pommes', quantite: 0.5, prix_cents: 200, categorie_id: 1 },
     ],
+  });
+});
+
+test('quantiteVersTexte écrit la quantité comme dans un champ', () => {
+  assert.equal(quantiteVersTexte(2), '2');
+  assert.equal(quantiteVersTexte(0.75), '0,75');
+});
+
+// Ticket tel que renvoyé par lireTicket, pour la modification.
+const TICKET_ENREGISTRE = {
+  id: 7,
+  enseigne: 'IGA',
+  date_achat: '2026-12-01',
+  taxes_cents: 50,
+  total_cents: 1048,
+  articles: [
+    {
+      id: 21,
+      libelle_brut: 'LT 2% 4L',
+      nom: 'Pommes',
+      quantite: 0.75,
+      prix_cents: 998,
+      categorie_id: 3,
+      categories: { nom: 'Produits laitiers et œufs' },
+    },
+  ],
+};
+
+test('un ticket enregistré garde sa quantité et sa catégorie dans le formulaire', () => {
+  const ticketInitial = convertirTicketEnregistre(TICKET_ENREGISTRE);
+  assert.equal(ticketInitial.dateAchat, '2026-12-01');
+  assert.equal(ticketInitial.taxesCents, 50);
+  // « Pommes » serait classé en fruits et légumes, mais la catégorie choisie
+  // à l'enregistrement est reprise et ne bouge plus quand on renomme.
+  const [article] = preparerArticles(ticketInitial, CATEGORIES);
+  assert.deepEqual(article, {
+    libelleBrut: 'LT 2% 4L',
+    nom: 'Pommes',
+    quantite: '0,75',
+    prix: '9,98',
+    categorieId: 3,
+    categorieChoisie: true,
   });
 });

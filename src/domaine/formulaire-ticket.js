@@ -29,20 +29,50 @@ export function creerArticleVide(categories) {
   };
 }
 
-// Articles du formulaire à partir du ticket lu par l'OCR, ou un seul article
-// vide pour une saisie manuelle (ticketLu vaut alors null).
-export function preparerArticles(ticketLu, categories) {
-  if (!ticketLu || ticketLu.articles.length === 0) {
+// Articles du formulaire à partir d'un ticket de départ, ou un seul article
+// vide pour une saisie manuelle (ticketInitial vaut alors null).
+// Ticket lu par l'OCR : ses articles n'ont ni quantité ni catégorie, qui sont
+// donc devinées. Ticket enregistré (voir convertirTicketEnregistre) : elles
+// sont reprises telles quelles, et la catégorie compte comme déjà choisie.
+export function preparerArticles(ticketInitial, categories) {
+  if (!ticketInitial || ticketInitial.articles.length === 0) {
     return [creerArticleVide(categories)];
   }
-  return ticketLu.articles.map((article) => ({
-    libelleBrut: article.libelleBrut ?? null,
-    nom: article.nom,
-    quantite: '1',
-    prix: centsVersTexte(article.prixCents),
-    categorieId: trouverIdCategorie(categories, trouverCategorie(article.nom)),
-    categorieChoisie: false,
-  }));
+  return ticketInitial.articles.map((article) => {
+    const categorieConnue = article.categorieId !== undefined;
+    return {
+      libelleBrut: article.libelleBrut ?? null,
+      nom: article.nom,
+      quantite: article.quantite === undefined ? '1' : quantiteVersTexte(article.quantite),
+      prix: centsVersTexte(article.prixCents),
+      categorieId: categorieConnue
+        ? article.categorieId
+        : trouverIdCategorie(categories, trouverCategorie(article.nom)),
+      categorieChoisie: categorieConnue,
+    };
+  });
+}
+
+// Écrit une quantité comme on la tape dans un champ : 0.75 -> « 0,75 ».
+export function quantiteVersTexte(quantite) {
+  return String(Number(quantite)).replace('.', ',');
+}
+
+// Convertit un ticket lu en base (colonnes en snake_case, voir lireTicket) au
+// format de départ du formulaire, pour le modifier.
+export function convertirTicketEnregistre(ticket) {
+  return {
+    enseigne: ticket.enseigne,
+    dateAchat: ticket.date_achat,
+    taxesCents: ticket.taxes_cents,
+    articles: ticket.articles.map((article) => ({
+      libelleBrut: article.libelle_brut,
+      nom: article.nom,
+      quantite: article.quantite,
+      prixCents: article.prix_cents,
+      categorieId: article.categorie_id,
+    })),
+  };
 }
 
 // Renvoie l'article avec la nouvelle valeur du champ. Tant que l'utilisateur
