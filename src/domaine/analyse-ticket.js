@@ -34,11 +34,20 @@ const MOTS_A_IGNORER = [
 
 const MOTS_TAXES = ['tps', 'tvq', 'tvh', 'tva', 'taxe', 'taxes', 'gst', 'qst', 'hst'];
 
-// Retire les codes-barres (6 chiffres ou plus) et les symboles isolés en début
-// ou fin de libellé pour garder un nom d'article lisible.
+// Ligne de poids ou de lot placée sous le nom de l'article (« 0,430 kg @ 4,23 $/kg »).
+const SOUS_LIGNE_POIDS = /^\d|\d+[.,]\d{2,3}\s*(?:k[gse]|g\b)|@/i;
+
+// Retire les codes-barres (6 chiffres ou plus) et les parasites lus sur les
+// bords du ticket (« Ÿ ketchup 1l » -> « Ketchup 1l »).
 function nettoyerNomArticle(libelle) {
-  const sansCodeBarres = libelle.replace(/\b\d{6,}\b/g, '').trim();
-  return nettoyerLibelle(sansCodeBarres || libelle);
+  const propre = libelle
+    .replace(/\b\d{6,}\b/g, '')
+    .replace(/^.{1,8}\)\s*/, '')
+    .replace(/\s*[;|]\s*\S{1,3}$/, '')
+    .replace(/^[^a-zA-Z0-9\u00C0-\u017F]+|[^a-zA-Z0-9\u00C0-\u017F%]+$/g, '')
+    .replace(/^[^\d\s]\s+(?=[a-zA-Z\u00C0-\u017F]{3})/, '')
+    .trim();
+  return nettoyerLibelle(propre || libelle);
 }
 
 // Cherche une date « 2026-11-20 », « 20/11/2026 » ou « 09/23/26 » (MM/JJ/AA
@@ -114,7 +123,7 @@ export function analyserTexteTicket(texte) {
     } else if (MOTS_TAXES.some((mot) => mots.includes(mot))) {
       ticket.taxesCents += prixCents;
     } else {
-      const estSousLignePoids = /^\d/.test(libelle) && libellePrecedent !== '';
+      const estSousLignePoids = SOUS_LIGNE_POIDS.test(libelle) && libellePrecedent !== '';
       const texteArticle = estSousLignePoids ? libellePrecedent : libelle;
       ticket.articles.push({
         libelleBrut: texteArticle,

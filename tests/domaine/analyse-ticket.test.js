@@ -65,3 +65,21 @@ test('analyserTexteTicket reconnaît les prix avec $ et bruit OCR, et associe le
   assert.equal(ticket.articles[2].nom, 'Bananes');
   assert.equal(ticket.articles[2].prixCents, 104);
 });
+
+test('analyserTexteTicket nettoie les parasites des bords sur le nom et le poids', () => {
+  const texte = `
+    Ÿ KETCHUP 1L  057000002990   5,77 $D
+    Sea) BF MI-MAIG              8,28 $D
+    À TORTELLINI ~~              5,87 $D
+    BANANES ; an                 1,04 $D
+    BOEUF HCHE M 220498000000
+    Se 1,364 ke @ 13,98 s/ks    19,07 $D
+  `;
+
+  const ticket = analyserTexteTicket(texte);
+
+  assert.deepEqual(
+    ticket.articles.map((article) => article.nom),
+    ['Ketchup 1l', 'Bf mi-maig', 'Tortellini', 'Bananes', 'Boeuf hche m'],
+  );
+});

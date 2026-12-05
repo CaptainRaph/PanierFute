@@ -47,6 +47,8 @@ export const MOTS_CLES = {
     'legume',
     'fruit',
     'poireau',
+    'mangue',
+    'kiwi',
   ],
   'viandes-poissons': [
     'poulet',
@@ -84,6 +86,9 @@ export const MOTS_CLES = {
     'spaghetti',
     'macaroni',
     'nouille',
+    'farfalle',
+    'tortellini',
+    'barilla',
     'farine',
     'sucre',
     'sel',
