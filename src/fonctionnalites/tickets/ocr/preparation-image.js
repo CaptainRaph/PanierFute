@@ -1,7 +1,10 @@
-// preparation-image.js - réduit la taille d'une photo de ticket et la passe
-// en niveaux de gris avant la lecture OCR, pour aller plus vite sur téléphone.
+// preparation-image.js - met l'image à une taille adaptée à la lecture OCR
+// (agrandit un ticket trop étroit, réduit une photo trop large) et la passe
+// en niveaux de gris.
 
+const LARGEUR_MIN = 1200;
 const LARGEUR_MAX = 1600;
+const HAUTEUR_MAX = 4000;
 
 export function preparerImage(fichier) {
   return new Promise((resoudre, rejeter) => {
@@ -10,13 +13,21 @@ export function preparerImage(fichier) {
 
     image.onload = () => {
       URL.revokeObjectURL(url);
-      const echelle = Math.min(1, LARGEUR_MAX / image.width);
+      let echelle = 1;
+      if (image.width < LARGEUR_MIN) {
+        echelle = LARGEUR_MIN / image.width;
+      } else if (image.width > LARGEUR_MAX) {
+        echelle = LARGEUR_MAX / image.width;
+      }
+      // Évite de créer un canvas trop haut pour les très longs tickets.
+      echelle = Math.min(echelle, HAUTEUR_MAX / image.height);
+
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(image.width * echelle);
       canvas.height = Math.round(image.height * echelle);
 
       const contexte = canvas.getContext('2d');
-      contexte.filter = 'grayscale(100%) contrast(130%)';
+      contexte.filter = 'grayscale(100%)';
       contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
 
       canvas.toBlob((blob) => {
