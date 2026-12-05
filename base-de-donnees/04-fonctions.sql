@@ -1,7 +1,8 @@
 -- 04-fonctions.sql - fonctions SQL appelées par l'application,
--- dont l'enregistrement d'un ticket et de ses articles en une seule transaction.
+-- dont l'enregistrement et la modification d'un ticket et de ses articles en
+-- une seule transaction.
 
--- Dans les deux fonctions, « set search_path = '' » oblige à écrire le schéma
+-- Dans toutes les fonctions, « set search_path = '' » oblige à écrire le schéma
 -- devant chaque table (public.tickets) : la fonction ne peut pas être
 -- détournée vers une table du même nom placée dans un autre schéma.
 
@@ -109,4 +110,78 @@ $$;
 revoke execute on function public.enregistrer_ticket (text, date, integer, integer, jsonb)
 from public, anon;
 grant execute on function public.enregistrer_ticket (text, date, integer, integer, jsonb)
+to authenticated;
+
+-- ---- Modification d'un ticket ------------------------------------------------
+
+-- Remplace les informations d'un ticket et toute sa liste d'articles, en une
+-- seule transaction. p_articles a le même format que pour enregistrer_ticket.
+--
+-- Les anciens articles sont supprimés puis les nouveaux insérés : c'est plus
+-- simple et plus sûr que de comparer les deux listes ligne par ligne.
+--
+-- L'inventaire n'est pas modifié : l'utilisateur a pu consommer ou retirer
+-- ces aliments depuis l'achat, le recalculer créerait des doublons ou des
+-- suppressions inattendues. Les aliments venant des anciens articles restent
+-- dans la cuisine ; seul leur lien vers l'article est effacé (on delete set
+-- null), comme à la suppression d'un ticket.
+--
+-- « security invoker » : avec le RLS, le ticket d'un autre utilisateur est
+-- invisible, donc l'update ne trouve aucune ligne et la fonction échoue.
+create or replace function public.modifier_ticket(
+  p_ticket_id bigint,
+  p_enseigne text,
+  p_date_achat date,
+  p_taxes_cents integer,
+  p_total_cents integer,
+  p_articles jsonb
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if p_articles is null
+    or jsonb_typeof(p_articles) <> 'array'
+    or jsonb_array_length(p_articles) = 0 then
+    raise exception 'Un ticket doit contenir au moins un article.';
+  end if;
+
+  update public.tickets
+  set enseigne = p_enseigne,
+    date_achat = p_date_achat,
+    taxes_cents = p_taxes_cents,
+    total_cents = p_total_cents
+  where id = p_ticket_id;
+
+  -- found : vrai si l'instruction précédente a touché au moins une ligne.
+  if not found then
+    raise exception 'Ticket introuvable.';
+  end if;
+
+  delete from public.articles
+  where ticket_id = p_ticket_id;
+
+  insert into public.articles (ticket_id, libelle_brut, nom, quantite, prix_cents, categorie_id)
+  select
+    p_ticket_id,
+    article.libelle_brut,
+    article.nom,
+    coalesce(article.quantite, 1),
+    article.prix_cents,
+    article.categorie_id
+  from jsonb_to_recordset(p_articles) as article (
+    libelle_brut text,
+    nom text,
+    quantite numeric,
+    prix_cents integer,
+    categorie_id smallint
+  );
+end;
+$$;
+
+revoke execute on function public.modifier_ticket (bigint, text, date, integer, integer, jsonb)
+from public, anon;
+grant execute on function public.modifier_ticket (bigint, text, date, integer, integer, jsonb)
 to authenticated;
