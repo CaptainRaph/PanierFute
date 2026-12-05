@@ -1,6 +1,6 @@
 // useBilan.js - charge les tickets de la période choisie (semaine ou mois)
 // et calcule les totaux.
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 
 import {
   bornesPeriode,
@@ -8,42 +8,17 @@ import {
   totauxParJour,
   totalDesTickets,
 } from '../../../domaine/calcul-bilans.js';
+import { useChargement } from '../../../hooks/useChargement.js';
 import { dateDuJour } from '../../../utilitaires/format-date.js';
 import { listerTicketsPeriode } from '../depenses.requetes.js';
 
 export function useBilan(periode) {
-  const [tickets, setTickets] = useState([]);
-  const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState('');
-
   const { debut, fin } = bornesPeriode(periode, dateDuJour());
 
-  useEffect(() => {
-    let actif = true;
-
-    async function charger() {
-      try {
-        const donnees = await listerTicketsPeriode(debut, fin);
-        if (actif) {
-          setTickets(donnees);
-          setErreur('');
-        }
-      } catch (err) {
-        if (actif) {
-          setErreur(err.message);
-        }
-      } finally {
-        if (actif) {
-          setChargement(false);
-        }
-      }
-    }
-
-    charger();
-    return () => {
-      actif = false;
-    };
-  }, [debut, fin]);
+  // Nouvelle fonction (donc nouvelle requête) seulement quand les bornes
+  // changent, c'est-à-dire quand l'utilisateur choisit une autre période.
+  const charger = useCallback(() => listerTicketsPeriode(debut, fin), [debut, fin]);
+  const { donnees: tickets, chargement, erreur } = useChargement(charger, []);
 
   return {
     debut,

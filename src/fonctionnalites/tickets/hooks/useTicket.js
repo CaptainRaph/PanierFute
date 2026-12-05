@@ -1,8 +1,9 @@
 // useTicket.js - charge un ticket et ses articles, et permet de le supprimer.
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { CHEMINS } from '../../../constantes/chemins.js';
+import { useChargement } from '../../../hooks/useChargement.js';
 import { lireTicket, supprimerTicket } from '../tickets.requetes.js';
 
 // Les identifiants des tickets sont des entiers : une adresse comme
@@ -12,45 +13,25 @@ const FORMAT_ID_TICKET = /^\d+$/;
 // idTicket : identifiant lu dans l'adresse de la page (du texte).
 export function useTicket(idTicket) {
   const naviguer = useNavigate();
-  const [ticket, setTicket] = useState(null);
-  const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState('');
+  const [erreurSuppression, setErreurSuppression] = useState('');
   const [suppressionEnCours, setSuppressionEnCours] = useState(false);
 
-  useEffect(() => {
-    let actif = true;
-
-    async function charger() {
-      try {
-        const donnees = FORMAT_ID_TICKET.test(idTicket) ? await lireTicket(idTicket) : null;
-        if (actif) {
-          setTicket(donnees);
-        }
-      } catch (err) {
-        if (actif) {
-          setErreur(err.message);
-        }
-      } finally {
-        if (actif) {
-          setChargement(false);
-        }
-      }
-    }
-
-    charger();
-    return () => {
-      actif = false;
-    };
-  }, [idTicket]);
+  // useCallback garde la même fonction tant que idTicket ne change pas :
+  // useChargement ne relance donc la requête que pour un autre ticket.
+  const charger = useCallback(
+    async () => (FORMAT_ID_TICKET.test(idTicket) ? lireTicket(idTicket) : null),
+    [idTicket],
+  );
+  const { donnees: ticket, chargement, erreur } = useChargement(charger, null);
 
   async function supprimer() {
-    setErreur('');
+    setErreurSuppression('');
     setSuppressionEnCours(true);
     try {
       await supprimerTicket(ticket.id);
       naviguer(CHEMINS.TICKETS);
     } catch (err) {
-      setErreur(err.message);
+      setErreurSuppression(err.message);
       setSuppressionEnCours(false);
     }
   }
@@ -59,5 +40,12 @@ export function useTicket(idTicket) {
   // à aucun ticket de l'utilisateur.
   const estIntrouvable = !chargement && !erreur && ticket === null;
 
-  return { ticket, chargement, erreur, estIntrouvable, supprimer, suppressionEnCours };
+  return {
+    ticket,
+    chargement,
+    erreur: erreur || erreurSuppression,
+    estIntrouvable,
+    supprimer,
+    suppressionEnCours,
+  };
 }

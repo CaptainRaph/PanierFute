@@ -87,6 +87,7 @@ src/
                       depenses, inventaire, repas, profil. Chacun contient ses
                       composants, ses hooks et ses requêtes Supabase
   composants/         Composants d'interface réutilisables
+  hooks/              Hooks partagés (chargement d'une donnée distante)
   domaine/            Logique pure : analyse des tickets, classement, bilans, repas
   donnees/            Dictionnaire des enseignes et recettes
   services/           Connexion à Supabase
