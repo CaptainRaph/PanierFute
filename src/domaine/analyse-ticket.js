@@ -6,10 +6,10 @@ import { nettoyerLibelle } from './classification.js';
 import { texteVersCents } from './montants.js';
 import { normaliserTexte } from './texte.js';
 
-// Une ligne d'article se termine par un prix, parfois suivi d'un « $ » et
-// d'un code de taxe (« 5,49 F », « 2,44 $D », « 218,15 $ »). On garde le
-// texte avant le prix et le prix.
-const LIGNE_AVEC_PRIX = /^(.*[a-zA-Z].*?)\s+(\d+[.,]\d{2})(?:\s*\$[A-Z0-9*]?|\s+[A-Z*]{1,2})?\s*$/;
+// Une ligne d'article se termine par un prix (« 5,49 », « 2,44 $D »),
+// éventuellement suivi d'un petit code de taxe (« F », « $D », parfois lu
+// « 5D » ou « #0 » par l'OCR). On garde le texte avant le prix et le prix.
+const LIGNE_AVEC_PRIX = /^(.*[a-zA-Z].*?)\s+(\d+[.,]\d{2})(?:\s+\S{1,3})?\s*$/;
 
 // Lignes qui ont un prix mais ne sont pas des articles.
 const MOTS_A_IGNORER = [
@@ -26,6 +26,7 @@ const MOTS_A_IGNORER = [
   'solde',
   'rabais',
   'economie',
+  'economise',
 ];
 
 const MOTS_TAXES = ['tps', 'tvq', 'tvh', 'taxe', 'taxes', 'gst', 'qst', 'hst'];
