@@ -47,7 +47,7 @@ function PageTableauDeBord() {
 
           {bilan.nombreTickets === 0 ? (
             <p className="texte-discret">
-              Aucune dépense sur cette période. Ajoute un premier ticket pour voir tes graphiques.
+              Aucune dépense sur cette période. Ajoutez un premier ticket pour voir vos graphiques.
             </p>
           ) : (
             <>
