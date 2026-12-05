@@ -7,6 +7,7 @@ import { analyserTexteTicket, trouverDate } from '../../src/domaine/analyse-tick
 test('trouverDate reconnaît les formats courants', () => {
   assert.equal(trouverDate('Date : 2026-11-20'), '2026-11-20');
   assert.equal(trouverDate('20/11/2026 14:30'), '2026-11-20');
+  assert.equal(trouverDate('09/23/26 12:08:16'), '2026-09-23');
   assert.equal(trouverDate('sans date'), '');
 });
 

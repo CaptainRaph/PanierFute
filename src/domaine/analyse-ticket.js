@@ -30,17 +30,21 @@ const MOTS_A_IGNORER = [
 
 const MOTS_TAXES = ['tps', 'tvq', 'tvh', 'taxe', 'taxes', 'gst', 'qst', 'hst'];
 
-// Cherche une date « 2026-11-20 » (ou 2026/11/20) ou « 20/11/2026 » (ou
-// 20-11-26) dans le texte. Renvoie « AAAA-MM-JJ » ou une chaîne vide.
+// Cherche une date « 2026-11-20 », « 20/11/2026 » ou « 09/23/26 » (MM/JJ/AA
+// fréquent au Canada) dans le texte. Renvoie « AAAA-MM-JJ » ou une chaîne vide.
 export function trouverDate(texte) {
   const anneeDabord = texte.match(/(\d{4})[-/.](\d{2})[-/.](\d{2})/);
   if (anneeDabord) {
     return `${anneeDabord[1]}-${anneeDabord[2]}-${anneeDabord[3]}`;
   }
-  const jourDabord = texte.match(/(\d{2})[-/.](\d{2})[-/.](\d{2,4})/);
-  if (jourDabord) {
-    const annee = jourDabord[3].length === 2 ? `20${jourDabord[3]}` : jourDabord[3];
-    return `${annee}-${jourDabord[2]}-${jourDabord[1]}`;
+  const deuxChiffres = texte.match(/(\d{2})[-/.](\d{2})[-/.](\d{2,4})/);
+  if (deuxChiffres) {
+    const annee = deuxChiffres[3].length === 2 ? `20${deuxChiffres[3]}` : deuxChiffres[3];
+    // Si le second nombre dépasse 12, la date est au format mois/jour (ex. : 09/23/26).
+    const estMoisDabord = Number(deuxChiffres[2]) > 12 && Number(deuxChiffres[1]) <= 12;
+    const mois = estMoisDabord ? deuxChiffres[1] : deuxChiffres[2];
+    const jour = estMoisDabord ? deuxChiffres[2] : deuxChiffres[1];
+    return `${annee}-${mois}-${jour}`;
   }
   return '';
 }

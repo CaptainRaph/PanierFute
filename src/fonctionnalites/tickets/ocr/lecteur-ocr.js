@@ -1,7 +1,7 @@
 // lecteur-ocr.js - enveloppe de Tesseract.js : crée le worker, lit le texte
 // d'une photo de ticket et libère le worker. Seul fichier qui importe
 // tesseract.js. La photo ne quitte jamais l'appareil.
-import { createWorker } from 'tesseract.js';
+import { PSM, createWorker } from 'tesseract.js';
 
 import { preparerImage } from './preparation-image.js';
 
@@ -33,6 +33,9 @@ export async function lireTexteTicket(fichier, surProgression, signal) {
   try {
     // L'interruption a pu arriver pendant la création du worker.
     signal.throwIfAborted();
+    // Un ticket est une seule colonne de texte : sans ce mode, un logo ou un
+    // code QR en haut du ticket peut empêcher Tesseract de lire la suite.
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
     const { data } = await Promise.race([worker.recognize(imagePrete), annulation]);
     return data.text;
   } finally {
