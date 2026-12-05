@@ -3,8 +3,8 @@
 // en niveaux de gris.
 
 const LARGEUR_MIN = 1200;
-const LARGEUR_MAX = 1600;
-const HAUTEUR_MAX = 4000;
+const LARGEUR_MAX = 2400;
+const HAUTEUR_MAX = 8000;
 
 export function preparerImage(fichier) {
   return new Promise((resoudre, rejeter) => {

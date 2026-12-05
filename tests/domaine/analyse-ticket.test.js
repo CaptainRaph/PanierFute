@@ -36,25 +36,32 @@ test('analyserTexteTicket extrait enseigne, date, articles, taxes et total', () 
   assert.equal(ticket.articles[1].prixCents, 399);
 });
 
-test('analyserTexteTicket reconnaît les prix avec $ et retire les codes-barres', () => {
+test('analyserTexteTicket reconnaît les prix avec $ et bruit OCR, et associe le poids au nom au-dessus', () => {
   const texte = `
     A . » 5% ç 9
-    BA FARFALLE 076808011120   2,44 $D
-    KETCHUP 1L  057000002990   5,77 $D
-    SOUS-TOTAL                 8,21 $
-    TPS 5,0000 %               0,41 $
-    TVQ 9,9750 %               0,82 $
-    TOTAL                      9,44 $
+    BA FARFALLE 076808011120   2,44 $D ° = 4
+    KETCHUP 1L  057000002990   5,77 sD e
+    BANANES 643126040110
+    0,605 kg @ 1,72 $/kg       1,04 $D
+    PRIX REGULIER 9,49 $ VOUS AVEZ
+    ECONOMISE 3,80 $
+    SOUS-TOTAL                 9,25 $S 3
+    TPS 5,0000 %               0,46 $
+    TVQ 9,9750 %               0,92 $
+    TOTAL                     10,63 $
+    10,63 $ ACHAT TOTAL
   `;
 
   const ticket = analyserTexteTicket(texte);
 
   assert.equal(ticket.enseigne, '');
-  assert.equal(ticket.taxesCents, 123);
-  assert.equal(ticket.totalCents, 944);
-  assert.equal(ticket.articles.length, 2);
+  assert.equal(ticket.taxesCents, 138);
+  assert.equal(ticket.totalCents, 1063);
+  assert.equal(ticket.articles.length, 3);
   assert.equal(ticket.articles[0].nom, 'Ba farfalle');
   assert.equal(ticket.articles[0].prixCents, 244);
   assert.equal(ticket.articles[1].nom, 'Ketchup 1l');
   assert.equal(ticket.articles[1].prixCents, 577);
+  assert.equal(ticket.articles[2].nom, 'Bananes');
+  assert.equal(ticket.articles[2].prixCents, 104);
 });
