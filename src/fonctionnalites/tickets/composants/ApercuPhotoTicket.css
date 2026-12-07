@@ -1,0 +1,14 @@
+/* ApercuPhotoTicket.css - affichage de la photo du ticket en cours
+   d'analyse ou de vérification. */
+
+.apercu-ticket__titre {
+  font-weight: var(--graisse-forte);
+  cursor: pointer;
+}
+
+.apercu-ticket__image {
+  max-height: var(--hauteur-apercu-ticket);
+  margin: var(--espace-s) auto 0;
+  border: var(--epaisseur-trait) solid var(--couleur-bordure);
+  border-radius: var(--rayon-s);
+}

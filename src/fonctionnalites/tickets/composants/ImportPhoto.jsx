@@ -3,6 +3,8 @@
 import { useId } from 'react';
 
 import Bouton from '../../../composants/Bouton.jsx';
+import { TICKETS_EXEMPLES } from '../../../donnees/tickets-exemples.js';
+import './ImportPhoto.css';
 
 function ImportPhoto({ onFichier, onTesterExemple, disabled }) {
   const id = useId();
@@ -28,10 +30,27 @@ function ImportPhoto({ onFichier, onTesterExemple, disabled }) {
         </label>
         <input id={id} type="file" accept="image/*" disabled={disabled} onChange={gererChoix} />
       </div>
-      <div>
-        <Bouton variante="secondaire" disabled={disabled} onClick={onTesterExemple}>
-          Tester avec un ticket exemple
-        </Bouton>
+
+      <h3>Ou essayer avec un ticket exemple</h3>
+      <div className="import-photo__exemples">
+        {TICKETS_EXEMPLES.map((exemple) => (
+          <div key={exemple.id} className="import-photo__carte-exemple">
+            <img
+              src={exemple.cheminImage}
+              alt={`Aperçu du ticket ${exemple.enseigne}`}
+              className="import-photo__miniature"
+            />
+            <strong>{exemple.enseigne}</strong>
+            <span className="texte-discret">{exemple.description}</span>
+            <Bouton
+              variante="secondaire"
+              disabled={disabled}
+              onClick={() => onTesterExemple(exemple)}
+            >
+              Tester ce ticket
+            </Bouton>
+          </div>
+        ))}
       </div>
     </div>
   );

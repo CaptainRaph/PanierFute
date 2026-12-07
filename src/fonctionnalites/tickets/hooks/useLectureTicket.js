@@ -1,11 +1,9 @@
-// useLectureTicket.js - gère la lecture OCR d'une photo (ou du ticket
+// useLectureTicket.js - gère la lecture OCR d'une photo (ou d'un ticket
 // exemple) puis l'analyse du texte obtenu en ticket structuré.
 import { useEffect, useRef, useState } from 'react';
 
 import { analyserTexteTicket } from '../../../domaine/analyse-ticket.js';
 import { lireTexteTicket } from '../ocr/lecteur-ocr.js';
-
-const CHEMIN_TICKET_EXEMPLE = `${import.meta.env.BASE_URL}ticket-exemple.png`;
 
 export function useLectureTicket() {
   const [enCours, setEnCours] = useState(false);
@@ -50,9 +48,9 @@ export function useLectureTicket() {
     );
   }
 
-  function lireTicketExemple() {
+  function lireTicketExemple(cheminImage) {
     return lancerLecture(async (signal) => {
-      const reponse = await fetch(CHEMIN_TICKET_EXEMPLE, { signal });
+      const reponse = await fetch(cheminImage, { signal });
       if (!reponse.ok) {
         throw new Error('Ticket exemple introuvable.');
       }
