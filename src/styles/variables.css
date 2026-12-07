@@ -84,6 +84,10 @@
   --largeur-contenu-max: 72rem;
   /* Taille minimale d'une cible tactile (44 px). */
   --hauteur-cible-tactile: 2.75rem;
+  /* Taille des aperçus de tickets de caisse. */
+  --largeur-min-carte-exemple: 10rem;
+  --hauteur-miniature-ticket: 9rem;
+  --hauteur-apercu-ticket: 22rem;
 
   /* ---- Durées d'animation ---- */
   --duree-transition: 0.2s;
