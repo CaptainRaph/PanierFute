@@ -1,9 +1,11 @@
-// useLectureTicket.js - gère la lecture OCR d'une photo puis l'analyse du
-// texte obtenu en ticket structuré.
+// useLectureTicket.js - gère la lecture OCR d'une photo (ou du ticket
+// exemple) puis l'analyse du texte obtenu en ticket structuré.
 import { useEffect, useRef, useState } from 'react';
 
 import { analyserTexteTicket } from '../../../domaine/analyse-ticket.js';
 import { lireTexteTicket } from '../ocr/lecteur-ocr.js';
+
+const CHEMIN_TICKET_EXEMPLE = `${import.meta.env.BASE_URL}ticket-exemple.png`;
 
 export function useLectureTicket() {
   const [enCours, setEnCours] = useState(false);
@@ -19,19 +21,20 @@ export function useLectureTicket() {
     return () => controleurRef.current?.abort();
   }, []);
 
-  async function lirePhoto(fichier) {
+  async function lancerLecture(obtenirImage, messageErreur) {
     const controleur = new AbortController();
     controleurRef.current = controleur;
     setEnCours(true);
     setProgression(0);
     setErreur('');
     try {
-      const texte = await lireTexteTicket(fichier, setProgression, controleur.signal);
+      const image = await obtenirImage(controleur.signal);
+      const texte = await lireTexteTicket(image, setProgression, controleur.signal);
       return analyserTexteTicket(texte);
     } catch {
       // Une lecture interrompue volontairement n'est pas une erreur à afficher.
       if (!controleur.signal.aborted) {
-        setErreur('La lecture de la photo a échoué. Vous pouvez saisir le ticket à la main.');
+        setErreur(messageErreur);
       }
       return null;
     } finally {
@@ -40,5 +43,22 @@ export function useLectureTicket() {
     }
   }
 
-  return { lirePhoto, enCours, progression, erreur };
+  function lirePhoto(fichier) {
+    return lancerLecture(
+      () => fichier,
+      'La lecture de la photo a échoué. Vous pouvez saisir le ticket à la main.',
+    );
+  }
+
+  function lireTicketExemple() {
+    return lancerLecture(async (signal) => {
+      const reponse = await fetch(CHEMIN_TICKET_EXEMPLE, { signal });
+      if (!reponse.ok) {
+        throw new Error('Ticket exemple introuvable.');
+      }
+      return reponse.blob();
+    }, 'Impossible de charger le ticket exemple. Veuillez réessayer.');
+  }
+
+  return { lirePhoto, lireTicketExemple, enCours, progression, erreur };
 }

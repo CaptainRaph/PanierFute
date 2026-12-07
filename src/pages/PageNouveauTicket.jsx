@@ -13,14 +13,20 @@ import { useLectureTicket } from '../fonctionnalites/tickets/hooks/useLectureTic
 
 function PageNouveauTicket() {
   const { categories, chargement, erreur: erreurCategories } = useCategories();
-  const { lirePhoto, enCours, progression, erreur: erreurOcr } = useLectureTicket();
+  const {
+    lirePhoto,
+    lireTicketExemple,
+    enCours,
+    progression,
+    erreur: erreurOcr,
+  } = useLectureTicket();
   const { enregistrer } = useEnregistrementTicket();
   const [ticketLu, setTicketLu] = useState(null);
   // Incrémenté après chaque lecture OCR pour réinitialiser RevisionTicket.
   const [versionFormulaire, setVersionFormulaire] = useState(0);
 
-  async function gererPhoto(fichier) {
-    const resultat = await lirePhoto(fichier);
+  async function lancerAnalyse(action) {
+    const resultat = await action();
     if (resultat) {
       setTicketLu(resultat);
       setVersionFormulaire((version) => version + 1);
@@ -31,7 +37,11 @@ function PageNouveauTicket() {
     <div className="page">
       <h1>Nouveau ticket</h1>
 
-      <ImportPhoto onFichier={gererPhoto} disabled={enCours} />
+      <ImportPhoto
+        onFichier={(fichier) => lancerAnalyse(() => lirePhoto(fichier))}
+        onTesterExemple={() => lancerAnalyse(lireTicketExemple)}
+        disabled={enCours}
+      />
       {enCours && <ProgressionLecture progression={progression} />}
       <MessageErreur message={erreurOcr} />
 

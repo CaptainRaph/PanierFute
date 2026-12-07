@@ -1,7 +1,10 @@
-// ImportPhoto.jsx - sélection ou prise de photo du ticket.
+// ImportPhoto.jsx - sélection ou prise de photo du ticket, ou essai avec
+// un ticket exemple.
 import { useId } from 'react';
 
-function ImportPhoto({ onFichier, disabled }) {
+import Bouton from '../../../composants/Bouton.jsx';
+
+function ImportPhoto({ onFichier, onTesterExemple, disabled }) {
   const id = useId();
 
   function gererChoix(evenement) {
@@ -24,6 +27,11 @@ function ImportPhoto({ onFichier, disabled }) {
           Photo du ticket de caisse
         </label>
         <input id={id} type="file" accept="image/*" disabled={disabled} onChange={gererChoix} />
+      </div>
+      <div>
+        <Bouton variante="secondaire" disabled={disabled} onClick={onTesterExemple}>
+          Tester avec un ticket exemple
+        </Bouton>
       </div>
     </div>
   );
