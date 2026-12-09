@@ -30,6 +30,47 @@ test("trouverCategorie ne confond pas un mot-clé avec le début d'un autre mot"
   assert.equal(trouverCategorie('Sachets de thé'), 'boissons');
 });
 
+test("trouverCategorie donne la priorité au produit plutôt qu'à l'ingrédient", () => {
+  assert.equal(trouverCategorie('JUS ORANGE'), 'boissons');
+  assert.equal(trouverCategorie('SAUCE TOMATE'), 'epicerie');
+  assert.equal(trouverCategorie('SAVON VAISSELLE'), 'maison');
+  assert.equal(trouverCategorie('Savon'), 'hygiene');
+  assert.equal(trouverCategorie('Oranges'), 'fruits-legumes');
+});
+
+// Articles des tickets d'exemple de public/tickets-exemples/ : utilisés en
+// démonstration, ils doivent tous être bien classés.
+test("trouverCategorie classe tous les articles des tickets d'exemple", () => {
+  const attendus = {
+    'LAIT 2% 4L': 'produits-laitiers',
+    'POMMES GALA': 'fruits-legumes',
+    'POULET ENTIER': 'viandes-poissons',
+    'PAIN TRANCHE': 'boulangerie',
+    'PATES SPAGHETTI': 'epicerie',
+    'OEUFS 12 UN': 'produits-laitiers',
+    'FROMAGE CHEDDAR': 'produits-laitiers',
+    'SAVON VAISSELLE': 'maison',
+    BANANES: 'fruits-legumes',
+    'FRAISES 454G': 'fruits-legumes',
+    'YOGOURT GREC': 'produits-laitiers',
+    'GRUAU AVOINE': 'epicerie',
+    'JUS ORANGE': 'boissons',
+    'LAITUE ROMAINE': 'fruits-legumes',
+    'TOMATES CERISES': 'fruits-legumes',
+    'BOEUF HACHE': 'viandes-poissons',
+    'TORTILLAS BLE': 'boulangerie',
+    'FROMAGE MOZZARELLA': 'produits-laitiers',
+    'SAUCE TOMATE': 'epicerie',
+    'RIZ BASMATI': 'epicerie',
+    SHAMPOOING: 'hygiene',
+    'ESSUIE-TOUT': 'maison',
+    DENTIFRICE: 'hygiene',
+  };
+  for (const [libelle, categorie] of Object.entries(attendus)) {
+    assert.equal(trouverCategorie(libelle), categorie, libelle);
+  }
+});
+
 test('trouverCategorie reconnaît les mots qui dépendaient du début de mot', () => {
   assert.equal(trouverCategorie('Poireaux'), 'fruits-legumes');
   assert.equal(trouverCategorie('Shampooing'), 'hygiene');
