@@ -38,8 +38,8 @@ test("trouverCategorie donne la priorité au produit plutôt qu'à l'ingrédient
   assert.equal(trouverCategorie('Oranges'), 'fruits-legumes');
 });
 
-// Articles des tickets d'exemple de public/tickets-exemples/ : utilisés en
-// démonstration, ils doivent tous être bien classés.
+// Articles des tickets d'exemple imprimés pour la démonstration et les tests
+// d'utilisabilité : ils doivent tous être bien classés.
 test("trouverCategorie classe tous les articles des tickets d'exemple", () => {
   const attendus = {
     'LAIT 2% 4L': 'produits-laitiers',
