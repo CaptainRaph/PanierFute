@@ -1,5 +1,5 @@
-// useLectureTicket.js - gère la lecture OCR d'une photo (ou d'un ticket
-// exemple) puis l'analyse du texte obtenu en ticket structuré.
+// useLectureTicket.js - gère la lecture OCR d'une photo puis l'analyse du
+// texte obtenu en ticket structuré.
 import { useEffect, useRef, useState } from 'react';
 
 import { analyserTexteTicket } from '../../../domaine/analyse-ticket.js';
@@ -19,20 +19,19 @@ export function useLectureTicket() {
     return () => controleurRef.current?.abort();
   }, []);
 
-  async function lancerLecture(obtenirImage, messageErreur) {
+  async function lirePhoto(fichier) {
     const controleur = new AbortController();
     controleurRef.current = controleur;
     setEnCours(true);
     setProgression(0);
     setErreur('');
     try {
-      const image = await obtenirImage(controleur.signal);
-      const texte = await lireTexteTicket(image, setProgression, controleur.signal);
+      const texte = await lireTexteTicket(fichier, setProgression, controleur.signal);
       return analyserTexteTicket(texte);
     } catch {
       // Une lecture interrompue volontairement n'est pas une erreur à afficher.
       if (!controleur.signal.aborted) {
-        setErreur(messageErreur);
+        setErreur('La lecture de la photo a échoué. Vous pouvez saisir le ticket à la main.');
       }
       return null;
     } finally {
@@ -41,22 +40,5 @@ export function useLectureTicket() {
     }
   }
 
-  function lirePhoto(fichier) {
-    return lancerLecture(
-      () => fichier,
-      'La lecture de la photo a échoué. Vous pouvez saisir le ticket à la main.',
-    );
-  }
-
-  function lireTicketExemple(cheminImage) {
-    return lancerLecture(async (signal) => {
-      const reponse = await fetch(cheminImage, { signal });
-      if (!reponse.ok) {
-        throw new Error('Ticket exemple introuvable.');
-      }
-      return reponse.blob();
-    }, 'Impossible de charger le ticket exemple. Veuillez réessayer.');
-  }
-
-  return { lirePhoto, lireTicketExemple, enCours, progression, erreur };
+  return { lirePhoto, enCours, progression, erreur };
 }
