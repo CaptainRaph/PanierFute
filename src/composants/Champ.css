@@ -20,3 +20,10 @@
   border: var(--epaisseur-trait) solid var(--couleur-bordure-champ);
   border-radius: var(--rayon-s);
 }
+
+/* Sur téléphone, le navigateur dessine le champ date avec sa propre largeur
+   minimale, qui le fait dépasser du cadre : on la retire. */
+.champ__saisie[type='date'] {
+  min-width: 0;
+  appearance: none;
+}
