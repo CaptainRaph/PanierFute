@@ -1,12 +1,7 @@
-// ImportPhoto.jsx - sélection ou prise de photo du ticket, ou essai avec
-// un ticket exemple.
+// ImportPhoto.jsx - sélection ou prise de photo du ticket.
 import { useId } from 'react';
 
-import Bouton from '../../../composants/Bouton.jsx';
-import { TICKETS_EXEMPLES } from '../../../donnees/tickets-exemples.js';
-import './ImportPhoto.css';
-
-function ImportPhoto({ onFichier, onTesterExemple, disabled }) {
+function ImportPhoto({ onFichier, disabled }) {
   const id = useId();
 
   function gererChoix(evenement) {
@@ -29,28 +24,6 @@ function ImportPhoto({ onFichier, onTesterExemple, disabled }) {
           Photo du ticket de caisse
         </label>
         <input id={id} type="file" accept="image/*" disabled={disabled} onChange={gererChoix} />
-      </div>
-
-      <h3>Ou essayer avec un ticket exemple</h3>
-      <div className="import-photo__exemples">
-        {TICKETS_EXEMPLES.map((exemple) => (
-          <div key={exemple.id} className="import-photo__carte-exemple">
-            <img
-              src={exemple.cheminImage}
-              alt={`Aperçu du ticket ${exemple.enseigne}`}
-              className="import-photo__miniature"
-            />
-            <strong>{exemple.enseigne}</strong>
-            <span className="texte-discret">{exemple.description}</span>
-            <Bouton
-              variante="secondaire"
-              disabled={disabled}
-              onClick={() => onTesterExemple(exemple)}
-            >
-              Tester ce ticket
-            </Bouton>
-          </div>
-        ))}
       </div>
     </div>
   );
